@@ -8,7 +8,9 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string; detail?: string }> }) {
-  if ((await brokerForPage()).kind !== "signed-out") redirect("/");
+  // Only a sign-in that is valid now goes home. One that needs renewing stays
+  // here: sending it home could loop if Monday won't renew it.
+  if ((await brokerForPage()).kind === "ok") redirect("/");
   const { error, detail } = await searchParams;
   return (
     <main className="signin">
